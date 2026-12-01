@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Scope note: this license covers the original incremental work in this
-repository (the `gnn-lab/` harness, `patches/`, configs, documentation and
-evidence files). Third-party components keep their own licenses — see
-THIRD_PARTY_NOTICES.md. The vendored NBFNet code under `NBFNet-official/`
-remains MIT (NBFNet-official/LICENSE).
