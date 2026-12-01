@@ -91,8 +91,7 @@ reusable as is.
   every save
 - **Cross-protocol red line**: the valid 0.4217 is never compared against the official 0.415;
   only the test 0.4178 is comparable
-- **Four-layer audit** (full version in `NBFNet_作弊与质量全面审计.md`, copied into the repo at
-  release): static — data is canonical (272,115 / 17,535 / 20,466 rows, mtimes untouched),
+- **Four-layer audit** (full version: [`NBFNet_作弊与质量全面审计.md`](NBFNet_作弊与质量全面审计.md)): static — data is canonical (272,115 / 17,535 / 20,466 rows, mtimes untouched),
   evaluation code byte-identical upstream, config differs from the official yaml in 3 lines (batch
   split only); model — 0 NaN / 0 Inf / 0 all-zero tensors; reproduction — both splits bit-exact
   (table above); statistics — per-relation breakdown over all 224 test relations (mean 0.4213 ≈
@@ -289,15 +288,15 @@ long-form notes.
 
 | Document | Content |
 |---|---|
-| [`run_log.md`](NBFNet-official/run_log.md) | day-by-day experiment ledger: crash timeline, per-epoch timing, policy rulings (sanitize before publishing) |
+| [`run_log.md`](NBFNet-official/run_log.md) | day-by-day experiment ledger: crash timeline, per-epoch timing, policy rulings |
 | [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | full 0xC0000005 attribution (7 eliminated hypotheses + event-log timeline + the 148h full-run zero-crash validation) |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | preregistered rules + exploratory test looks (2) + mid-run rulings |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | full 20-epoch curve (valid MRR + lr + timestamps + ✚ backfill marks) |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | checkpoint SHA256 archive (18 entries, ep3–20; ep3 backfilled from the run directory) |
 | `verify.sh` | one-command end-to-end check: download the released ep11 checkpoint → evaluate → compare against 0.417785 |
 | [`PROJECT_JOURNEY.md`](PROJECT_JOURNEY.md) | the difficulties ledger: E/H/C/P/S/D series (symptom / impact / fix / lesson) + ten transferable lessons |
-| `NBFNet_作弊与质量全面审计.md` | four-layer anti-cheating audit + bit-exact rerun proof (copied into the repo at release) |
-| `NBFNet_开源前来源审计.md` | source audit: byte-level evidence of the upstream/ours boundary (copied into the repo at release) |
+| [`NBFNet_作弊与质量全面审计.md`](NBFNet_作弊与质量全面审计.md) | four-layer anti-cheating audit + bit-exact rerun proof |
+| [`NBFNet_开源前来源审计.md`](NBFNet_开源前来源审计.md) | source audit: byte-level evidence of the upstream/ours boundary |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | long-form notes: 19 chapters incl. small-batch gradient-noise analysis, environment-deviation ledger, 15 recorded pitfalls |
 
 The four most expensive of those 15 pitfalls: a self-installed watchdog crashing everything, the

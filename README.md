@@ -85,7 +85,7 @@ CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）�
 - **权重体检**：`gnn-lab/audit_full.py` 对每个检查点检查 NaN/Inf、死张量、关系矩阵死行、
   优化器二阶矩、跨检查点漂移，每次落盘后执行
 - **跨口径红线**：valid 的 0.4217 不与官方 0.415 比较，只有 test 的 0.4178 可比
-- **四层审计**（完整版 `NBFNet_作弊与质量全面审计.md`，发布时拷入仓库）：静态层——数据为官方
+- **四层审计**（完整版见 [`NBFNet_作弊与质量全面审计.md`](NBFNet_作弊与质量全面审计.md)）：静态层——数据为官方
   正典（272,115 / 17,535 / 20,466 行，mtime 未动）、评估代码逐字节官方、配置与官方 yaml 仅
   batch 拆分 3 行差异；模型层——0 NaN / 0 Inf / 0 全零张量；复现层——双 split 逐位一致（见上表）；
   统计层——按关系分解（test 全部 224 种关系，mean 0.4213 ≈ 总体 0.4178）无特定关系异常集中，
@@ -268,15 +268,15 @@ epoch 20  0.416653   （lr 退到 5.6e-4）
 
 | 文档 | 内容 |
 |---|---|
-| [`run_log.md`](NBFNet-official/run_log.md) | 逐日实验台账：崩溃时间线、每轮耗时、策略变更裁定（发布前需脱敏） |
+| [`run_log.md`](NBFNet-official/run_log.md) | 逐日实验台账：崩溃时间线、每轮耗时、策略变更裁定 |
 | [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | 0xC0000005 的完整归因（7 个被排除的假设 + 事件日志时间线 + 148h 全程零崩溃验证） |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | 预注册规则 + 探索性 test 查看记录（2 次）+ 中途裁定 |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | 全量 20 轮曲线（valid MRR + lr + 时间戳 + ✚ 补测标注） |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | 检查点 SHA256 归档清单（18 条，ep3–20；ep3 为 run 目录原件补录） |
 | `verify.sh` | 一条命令端到端验证：下载 Release 的 ep11 检查点 → 评估 → 比对 0.417785 |
 | [`PROJECT_JOURNEY.md`](PROJECT_JOURNEY.md) | 项目困难台账：E/H/C/P/S/D 六系列（现象 / 影响 / 解决 / 经验）+ 十条可迁移经验 |
-| `NBFNet_作弊与质量全面审计.md` | 四层十项反作弊审计 + 逐位复现证明（发布时拷入仓库根） |
-| `NBFNet_开源前来源审计.md` | 来源审计：官方 / 自有边界逐字节证据（发布时拷入仓库根） |
+| [`NBFNet_作弊与质量全面审计.md`](NBFNet_作弊与质量全面审计.md) | 四层十项反作弊审计 + 逐位复现证明 |
+| [`NBFNet_开源前来源审计.md`](NBFNet_开源前来源审计.md) | 来源审计：官方 / 自有边界逐字节证据 |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | 长文：19 章，含小 batch 梯度噪声分析、环境偏离台账、15 条踩坑记录 |
 
 那 15 条踩坑记录里代价最大的四条：自插看门狗导致全线崩溃、评估 4 GB 内存峰值 OOM、
