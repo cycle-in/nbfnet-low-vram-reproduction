@@ -260,6 +260,8 @@ auto-aligns without restoring last_epoch.
 
 ### 20-epoch valid curve (excerpt)
 
+![20-epoch valid MRR and lr schedule (full curve, no cherry-picking)](NBFNet-official/ab_test/armB-20261122/training_curve.png)
+
 ```
 epoch 11  0.421726  ← highest of the run (lr ≈ 4.2e-3)
 epoch 14  0.420962 ✚

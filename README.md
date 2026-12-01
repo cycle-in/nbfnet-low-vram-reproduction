@@ -242,6 +242,8 @@ lr 由 (start, end, epoch) 完全决定（手写调度器），崩溃续训自�
 
 ### 20 轮 valid 曲线（摘录）
 
+![20 轮 valid MRR 与 lr 日程（全量曲线，无挑选）](NBFNet-official/ab_test/armB-20261122/training_curve.png)
+
 ```
 epoch 11  0.421726  ← 全程最高（lr ≈ 4.2e-3）
 epoch 14  0.420962 ✚
