@@ -36,6 +36,7 @@ by the preregistered rules (model selection by valid only; test evaluated exactl
 | Queries per step | 256 (batch 64 × 4 GPUs) | 64 (micro 16 × accumulation 4) |
 | Updates per epoch | ≈1063 | ≈4252 |
 | Wall clock per epoch | not published | ≈8.9 h (from consecutive crash-free timestamp pairs) |
+| Total elapsed | not published | 18 days (11-13 → 12-01, ≈430 h) |
 | CPU / RAM | not stated | Xeon E3-1231 v3 / 16 GB |
 
 Overall: MRR / H@1 / H@3 sit +0.003 ~ +0.005 above official, H@10 is flat (−0.0007), MR slightly
@@ -341,10 +342,10 @@ deleting the hook. The lesson, recorded in the postmortem and chapter 19.13 of t
 "did I inject anything into this environment myself" first, then version drift, then hardware,
 then code — and review AI-generated tool code before installing it.
 
-**6. Time economics.** Across the 18-day campaign (11-13 → 12-01, including the S2/AB era),
-effective training was ≈170 GPU-hours, crashes cost 45.9 h, and most of the rest went into
-attribution. With a clean environment from the start, the same result would have taken ≈9–10 days
-(the armB main line alone: 11-22 → 12-01, 9 days).
+**6. Time economics.** Total elapsed ≈430 h over the 18-day campaign (11-13 → 12-01, including the
+S2/AB era): ≈170 GPU-hours of effective training, 45.9 h lost to crashes, and most of the rest went
+into crash attribution (evaluation and write-ups included). With a clean environment from the start,
+the same result would have taken ≈9–10 days (the armB main line alone: 11-22 → 12-01, 9 days).
 
 **7. Transductive setting + dataset-inherent overlap.** Entities appearing in the training graph
 are part of the task definition (same as official and all literature); FB15k-237's inherent 244
