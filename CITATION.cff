@@ -3,7 +3,7 @@ title: "nbfnet-low-vram-reproduction: a full-process reproduction of NBFNet on a
 message: "If you use this reproduction in your work, please cite it using this metadata."
 type: software
 authors:
-  - alias: "cycle-in"
+  - name: "cycle-in"
 repository-code: "https://github.com/cycle-in/nbfnet-low-vram-reproduction"
 url: "https://github.com/cycle-in/nbfnet-low-vram-reproduction/releases/tag/v1.0.0"
 abstract: "Single-GPU (6 GB) reproduction of NBFNet (NeurIPS 2021) on FB15k-237 with a preregistered evaluation protocol, a bit-exact audit rerun, 76,002 per-query ranks and full-process evidence. Test MRR 0.4178 vs official 0.415 with about 1/20 of the official GPU memory (6 GB vs 128 GB)."
