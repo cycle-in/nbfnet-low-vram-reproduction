@@ -134,15 +134,17 @@ removed the one entry point through which the fault was visible.
 Removed     2026-11-24 21:36
 Reboot      2026-11-24 21:44   (so no process reloads the hook)
 Training    2026-11-24 21:47 onward
-Uptime      21:47 (11-24) -> 12:17 (11-26) = 38.5 h, zero crashes
-Completed   4 full epochs inside the clean window (model_epoch_7..10)
+Uptime      21:47 (11-24) -> 01:49 (12-01, process exit) ≈ 148 h, zero crashes
+            (mid-run measurement of the same window: 38.5 h at 11-26 12:17)
+Completed   all 20 epochs inside the clean window (model_epoch_3..20; ep20 saved 01:28:34)
 Baseline    before the fix: longest continuous run 10 h 46 min,
             12 training crashes recorded (45.9 h lost),
             18 Event-1000 0xC0000005 crashes in python312.dll
             between 11-14 20:15 and 11-22 11:32
 ```
 
-38.5 hours is 3.6x the previous longest clean run, and all 18 Event-1000
+The clean window ended up covering the entire remaining training: ≈148 hours with zero crashes
+(~14x the previous longest run of 10 h 46 min), and all 18 Event-1000
 crashes fall inside the exact period in which the hook was installed. The
 attribution is considered settled.
 

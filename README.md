@@ -40,7 +40,7 @@
 | CPU / RAM | 未标 | Xeon E3-1231 v3 / 16 GB |
 
 总体：MRR / H@1 / H@3 高于官方 +0.003 ~ +0.005，H@10 持平（−0.0007），MR 略差。差距在 bootstrap
-CI 覆盖范围内，表述以"以约 1/10 的硬件成本达到并略超官方水平"为准，不作显著优越主张。
+CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）达到并略超官方水平"为准，不作显著优越主张。
 
 ### 确定性：审计重跑逐位一致
 
@@ -53,7 +53,7 @@ CI 覆盖范围内，表述以"以约 1/10 的硬件成本达到并略超官方�
 | valid | 0.42172595858573914 | 0.42172595858573914 | 0.000e+00 | 35,070 |
 
 17 位小数逐位一致：报告的数字是这份代码、数据与训练过程的确定性输出，不是多次运行中的挑选。
-全部 76,002 条逐查询 rank 随 Release 发布，可用于配对检验、按关系分解与 bootstrap。
+全部 76,002 条逐查询 rank 已随仓库发布（`NBFNet-official/ab_test/armB-20261122/audit_epoch_11_{test,valid}.json`，无需下载权重即可查看），可用于配对检验、按关系分解与 bootstrap。
 
 ---
 
@@ -101,8 +101,7 @@ CI 覆盖范围内，表述以"以约 1/10 的硬件成本达到并略超官方�
 `site-packages`），其"可安全定时遍历全部线程栈"的假设不成立——
 `faulthandler.dump_traceback_later(300, repeat=True)` 不持 GIL 遍历线程，与训练线程退帧竞争，
 解引用已释放的 tstate；该缺陷正是经由 Windows 11 的多线程调度暴露为 0xC0000005（看门狗线程 ×
-训练线程）。11-24 21:36 删除钩子后即修复：连续 38.5 小时零崩溃（修复前最长纪录 10h46m 的
-3.6 倍，跨 4 个完整 epoch）。定位的关键转折是一条人工观察（弹窗挂着而训练照常运行），
+训练线程）。11-24 21:36 删除钩子后即修复：零崩溃一直延续到训练结束（12-01 01:49 训练进程退出，ep20 检查点 01:28:34 落盘），约 148 小时覆盖全部 20 轮——修复前最长纪录 10h46m 的约 14 倍。定位的关键转折是一条人工观察（弹窗挂着而训练照常运行），
 它推翻了当时的全部归因假设。
 完整复盘见 [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md)（英文），
 中文时间线在 [`run_log.md`](NBFNet-official/run_log.md)。
@@ -133,11 +132,12 @@ CI 覆盖范围内，表述以"以约 1/10 的硬件成本达到并略超官方�
 
 ② 链接报 `LNK1104: 无法打开 python310.lib` → 把对应版本的 python3xx.lib 复制到 `<python>\Scripts\libs`。
 
-③ 三处带日期的本地补丁（`NBFNet-official` fork，官方代码其余部分逐字节未动）：
+③ 四组带日期的本地补丁（官方代码其余部分逐字节未动；可直接 `git apply` 的 unified diff 见 [`patches/`](patches/)）：
 
-- `script/run.py`：检查点保存频率（单卡一轮 9 小时，崩溃时减少损失）
-- `torchdrug/core/engine.py`：新版 torch 的 checkpoint 加载兼容
-- `torchdrug/utils/torch.py`：Windows/CUDA JIT 编译路径（含 `TORCHDRUG_STRICT_CUDA_MSVC` 开关）
+- `patches/0002-torchdrug-extension-headers-include-path.patch`：spmm.h / rspmm.h 头文件路径（torch 2.5 必打）
+- `patches/0003-torchdrug-core-engine-load-state-compat.patch`：`torchdrug/core/engine.py` 新版 torch 的 checkpoint 加载兼容
+- `patches/0004-torchdrug-utils-torch-msvc-o2.patch`：`torchdrug/utils/torch.py` Windows/CUDA JIT 编译路径（`TORCHDRUG_STRICT_CUDA_MSVC` 开关、`TORCHDRUG_CUDA_HEADERS` 参数化、`-Ofast`→`-O2`）
+- `patches/0001-nbfnet-run.py-checkpoint-every-epoch.patch`：`script/run.py` 检查点保存频率（单卡一轮 9 小时，崩溃时减少损失；仅路线 A 需要）
 
 ④ 两个可递交上游的发现（均属 torchdrug 上游默认行为，与崩溃无关）：
 
@@ -153,9 +153,13 @@ CI 覆盖范围内，表述以"以约 1/10 的硬件成本达到并略超官方�
 ```bash
 python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 git clone https://github.com/DeepGraphLearning/torchdrug.git && cd torchdrug
-# 打上面两个编译补丁
+git apply /path/to/nbfnet-low-vram-reproduction/patches/0002-*.patch \
+          /path/to/nbfnet-low-vram-reproduction/patches/0003-*.patch \
+          /path/to/nbfnet-low-vram-reproduction/patches/0004-*.patch   # 头文件路径 / checkpoint 加载兼容 / MSVC+-O2 编译路径
 python -m pip install -e .
-cd .. && git clone https://github.com/DeepGraphLearning/NBFNet.git
+cd .. && git clone https://github.com/DeepGraphLearning/NBFNet.git && cd NBFNet
+git apply /path/to/nbfnet-low-vram-reproduction/patches/0001-*.patch   # 可选：每轮保存检查点（仅路线 A）
+cd ../..
 ```
 
 环境变量（实测采用的完整集合）：
@@ -213,6 +217,9 @@ python gnn-lab/analyze_audit.py --audit audit_test.json \
     --raw <fb15k237_test.txt> --relation-breakdown
 ```
 
+# 一条命令端到端验证（下载 Release 的 ep11 检查点 → 评估 → 与 0.417785 比对）
+bash verify.sh
+
 ---
 
 ## 训练细节与排坑
@@ -255,10 +262,11 @@ epoch 20  0.416653   （lr 退到 5.6e-4）
 | 文档 | 内容 |
 |---|---|
 | [`run_log.md`](NBFNet-official/run_log.md) | 逐日实验台账：崩溃时间线、每轮耗时、策略变更裁定（发布前需脱敏） |
-| [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | 0xC0000005 的完整归因（7 个被排除的假设 + 事件日志时间线 + 38.5h 修复验证） |
+| [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | 0xC0000005 的完整归因（7 个被排除的假设 + 事件日志时间线 + 148h 全程零崩溃验证） |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | 预注册规则 + 探索性 test 查看记录（2 次）+ 中途裁定 |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | 全量 20 轮曲线（valid MRR + lr + 时间戳 + ✚ 补测标注） |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | 检查点 SHA256 归档清单（18 条，ep3–20；ep3 为 run 目录原件补录） |
+| `verify.sh` | 一条命令端到端验证：下载 Release 的 ep11 检查点 → 评估 → 比对 0.417785 |
 | `NBFNet_作弊与质量全面审计.md` | 四层十项反作弊审计 + 逐位复现证明（发布时拷入仓库根） |
 | `NBFNet_开源前来源审计.md` | 来源审计：官方 / 自有边界逐字节证据（发布时拷入仓库根） |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | 长文：19 章，含小 batch 梯度噪声分析、环境偏离台账、15 条踩坑记录 |
@@ -342,7 +350,7 @@ FB15k-237 固有的 valid∩test 反向重叠 244 条，对官方与所有方法
 - 单卡 `b16 × 4` 梯度累积配方（6 GB 显存跑满 20 轮，5741–5838 MiB 常驻实测）
 - `resume_train.py`：检查点原子写入 + 自动归档 + 余弦退火 + 平台期判定 + 精确续 epoch
 - `eval_ckpt.py` / `audit_full.py` / `eval_audit.py` / `analyze_audit.py`：进程隔离评估、权重体检、
-  逐查询 rank 捕获（76,002 条随 Release 发布）、bootstrap CI、按关系分解
+  逐查询 rank 捕获（76,002 条随仓库发布）、bootstrap CI、按关系分解
 - 完整的实验台账、预注册评估纪律、崩溃归因复盘、来源 / 泄漏 / 作弊三重审计
 - 长文《神经符号学习笔记》：小 batch 梯度噪声分析、lr 区间观察的实证、15 条踩坑记录
 

@@ -1,0 +1,26 @@
+iff --git a/torchdrug/layers/functional/extension/rspmm.h b/torchdrug/layers/functional/extension/rspmm.h
+index c09216a..208df9b 100644
+--- a/torchdrug/layers/functional/extension/rspmm.h
++++ b/torchdrug/layers/functional/extension/rspmm.h
+@@ -3,7 +3,7 @@
+ #include <tuple>
+ 
+ #include <torch/extension.h>
+-#include <ATen/SparseTensorUtils.h>
++#include <ATen/native/SparseTensorUtils.h>  // vendored patch 2026-11-13: header moved in torch 2.5
+ 
+ namespace at {
+ 
+diff --git a/torchdrug/layers/functional/extension/spmm.h b/torchdrug/layers/functional/extension/spmm.h
+index 94004d6..5961396 100644
+--- a/torchdrug/layers/functional/extension/spmm.h
++++ b/torchdrug/layers/functional/extension/spmm.h
+@@ -3,7 +3,7 @@
+ #include <tuple>
+ 
+ #include <torch/extension.h>
+-#include <ATen/SparseTensorUtils.h>
++#include <ATen/native/SparseTensorUtils.h>  // vendored patch 2026-11-13
+ 
+ #include "rspmm.h"
+ 

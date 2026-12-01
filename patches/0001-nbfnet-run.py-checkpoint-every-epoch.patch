@@ -1,0 +1,17 @@
+iff --git a/script/run.py b/script/run.py
+index 2a80bf2..ba753e3 100644
+--- a/script/run.py
++++ b/script/run.py
+@@ -16,7 +16,11 @@ def train_and_validate(cfg, solver):
+     if cfg.train.num_epoch == 0:
+         return
+ 
+-    step = math.ceil(cfg.train.num_epoch / 10)
++    # vendored patch 2026-11-18: 原本是 ceil(num_epoch/10)（20 轮 → 每 2 轮才存一次检查点
++    # 并评估）。但这台机器上 torchdrug 的 C++ 算子（generalized_rspmm）会在运行约
++    # 10 小时后以 0xC0000005 崩溃，而 2 轮 = 19.4 小时 > 存活上限，导致永远存不下检查点。
++    # 改成 1 轮一块：每个 epoch 结束都 save + evaluate valid，崩溃最多损失 1 轮。
++    step = 1
+     best_result = float("-inf")
+     best_epoch = -1
+ 

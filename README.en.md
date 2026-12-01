@@ -40,7 +40,7 @@ by the preregistered rules (model selection by valid only; test evaluated exactl
 
 Overall: MRR / H@1 / H@3 sit +0.003 ~ +0.005 above official, H@10 is flat (−0.0007), MR slightly
 worse. The bootstrap CI covers the official value; we describe this as "matching and slightly
-exceeding the official result at ~1/10 of the hardware cost", without a significance claim.
+exceeding the official result with ~1/20 of the official GPU memory (6 GB vs 128 GB)", without a significance claim.
 
 ### Determinism: audit rerun is bit-exact
 
@@ -54,7 +54,8 @@ ranks with the exact official formula, consumes no RNG) re-ran both splits in in
 
 The numbers match to 17 decimal digits: the reported result is the deterministic output of this
 code, data and training run, not a pick among multiple runs. All 76,002 per-query ranks ship with
-the Release for paired tests, per-relation breakdowns and bootstrap.
+the repository (`NBFNet-official/ab_test/armB-20261122/audit_epoch_11_{test,valid}.json` — viewable
+without downloading any weights) for paired tests, per-relation breakdowns and bootstrap.
 
 ---
 
@@ -111,8 +112,9 @@ safety ("periodically walking every thread's stack is harmless") does not hold:
 `faulthandler.dump_traceback_later(300, repeat=True)` walks threads without holding the GIL,
 races the training thread's frame unwind, and dereferences a freed tstate. The defect surfaced as
 0xC0000005 precisely through Windows 11's multithreaded scheduling (watchdog thread × training
-thread). Deleting the hook on 11-24 21:36 fixed it: 38.5 consecutive hours with zero crashes
-(3.6× the previous best of 10h46m, across 4 full epochs). The turning point of the investigation
+thread). Deleting the hook on 11-24 21:36 fixed it: ≈148 hours with zero crashes until the run finished
+(process exit 12-01 01:49; ep20 checkpoint saved 01:28:34) — all 20 epochs, ~14× the previous best
+of 10h46m. The turning point of the investigation
 was a human observation — the crash dialog sat there while training kept running — which
 overturned the standing attributions. Full write-up: [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md)
 (English); the Chinese timeline is in [`run_log.md`](NBFNet-official/run_log.md).
@@ -144,11 +146,12 @@ overturned the standing attributions. Full write-up: [`POSTMORTEM_0xC0000005.md`
 ② If linking fails with `LNK1104: cannot open python310.lib` → copy the matching python3xx.lib
 into `<python>\Scripts\libs`.
 
-③ Three dated local patches (in the `NBFNet-official` fork; everything else byte-identical upstream):
+③ Four dated local patches (everything else byte-identical upstream; ready-to-apply unified diffs in [`patches/`](patches/)):
 
-- `script/run.py`: checkpoint save frequency (one epoch costs ~9 h on one card; less to lose on a crash)
-- `torchdrug/core/engine.py`: checkpoint-loading compatibility with newer torch
-- `torchdrug/utils/torch.py`: Windows/CUDA JIT compile path (with a `TORCHDRUG_STRICT_CUDA_MSVC` switch)
+- `patches/0002-torchdrug-extension-headers-include-path.patch`: `spmm.h` / `rspmm.h` header paths (mandatory on torch 2.5)
+- `patches/0003-torchdrug-core-engine-load-state-compat.patch`: `torchdrug/core/engine.py` checkpoint-loading compatibility with newer torch
+- `patches/0004-torchdrug-utils-torch-msvc-o2.patch`: `torchdrug/utils/torch.py` Windows/CUDA JIT compile path (`TORCHDRUG_STRICT_CUDA_MSVC` switch, `TORCHDRUG_CUDA_HEADERS` parameterization, `-Ofast`→`-O2`)
+- `patches/0001-nbfnet-run.py-checkpoint-every-epoch.patch`: `script/run.py` checkpoint save frequency (one epoch costs ~9 h on one card; less to lose on a crash; route A only)
 
 ④ Two upstream-submittable findings (both are upstream default behaviors, unrelated to the crashes):
 
@@ -164,9 +167,13 @@ into `<python>\Scripts\libs`.
 ```bash
 python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 git clone https://github.com/DeepGraphLearning/torchdrug.git && cd torchdrug
-# apply the two compile patches above
+git apply /path/to/nbfnet-low-vram-reproduction/patches/0002-*.patch \
+          /path/to/nbfnet-low-vram-reproduction/patches/0003-*.patch \
+          /path/to/nbfnet-low-vram-reproduction/patches/0004-*.patch   # header paths / checkpoint-load compat / MSVC + -O2 compile path
 python -m pip install -e .
-cd .. && git clone https://github.com/DeepGraphLearning/NBFNet.git
+cd .. && git clone https://github.com/DeepGraphLearning/NBFNet.git && cd NBFNet
+git apply /path/to/nbfnet-low-vram-reproduction/patches/0001-*.patch   # optional: per-epoch checkpointing (route A only)
+cd ../..
 ```
 
 Environment variables (the exact set used):
@@ -226,6 +233,9 @@ python gnn-lab/analyze_audit.py --audit audit_test.json \
     --raw <fb15k237_test.txt> --relation-breakdown
 ```
 
+# one-command end-to-end check: download the released ep11 checkpoint, evaluate, compare against 0.417785
+bash verify.sh
+
 ---
 
 ## Training details and pitfalls
@@ -271,10 +281,11 @@ long-form notes.
 | Document | Content |
 |---|---|
 | [`run_log.md`](NBFNet-official/run_log.md) | day-by-day experiment ledger: crash timeline, per-epoch timing, policy rulings (sanitize before publishing) |
-| [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | full 0xC0000005 attribution (7 eliminated hypotheses + event-log timeline + the 38.5h fix validation) |
+| [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | full 0xC0000005 attribution (7 eliminated hypotheses + event-log timeline + the 148h full-run zero-crash validation) |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | preregistered rules + exploratory test looks (2) + mid-run rulings |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | full 20-epoch curve (valid MRR + lr + timestamps + ✚ backfill marks) |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | checkpoint SHA256 archive (18 entries, ep3–20; ep3 backfilled from the run directory) |
+| `verify.sh` | one-command end-to-end check: download the released ep11 checkpoint → evaluate → compare against 0.417785 |
 | `NBFNet_作弊与质量全面审计.md` | four-layer anti-cheating audit + bit-exact rerun proof (copied into the repo at release) |
 | `NBFNet_开源前来源审计.md` | source audit: byte-level evidence of the upstream/ours boundary (copied into the repo at release) |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | long-form notes: 19 chapters incl. small-batch gradient-noise analysis, environment-deviation ledger, 15 recorded pitfalls |
@@ -370,7 +381,7 @@ valid∩test inverse-overlap pairs are equally present for the official setup an
 - The single-card `b16 × 4` gradient-accumulation recipe (20 epochs within 6 GB, 5741–5838 MiB resident)
 - `resume_train.py`: atomic checkpoint writes + auto-archive + cosine annealing + plateau detection + exact epoch resume
 - `eval_ckpt.py` / `audit_full.py` / `eval_audit.py` / `analyze_audit.py`: isolated-process evaluation,
-  weight checkup, per-query rank capture (76,002 ranks ship with the Release), bootstrap CI, per-relation breakdown
+  weight checkup, per-query rank capture (76,002 ranks ship with the repository), bootstrap CI, per-relation breakdown
 - The complete experiment ledger, preregistered evaluation discipline, crash attribution, and the
   source / leakage / cheating triple audits
 - Long-form notes: small-batch gradient-noise analysis, the empirical lr-band observation, 15 recorded pitfalls

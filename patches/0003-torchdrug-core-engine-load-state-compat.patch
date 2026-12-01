@@ -1,0 +1,14 @@
+iff --git a/torchdrug/core/engine.py b/torchdrug/core/engine.py
+index 1bc83e8..90dff04 100644
+--- a/torchdrug/core/engine.py
++++ b/torchdrug/core/engine.py
+@@ -239,7 +239,8 @@ class Engine(core.Configurable):
+         checkpoint = os.path.expanduser(checkpoint)
+         state = torch.load(checkpoint, map_location=self.device)
+ 
+-        self.model.load_state_dict(state["model"], strict=strict)
++        model_state = {k: v for k, v in state["model"].items() if torch.is_tensor(v)}  # vendored patch 2026-11-14: torch 2.5 load_state_dict crashes on non-tensor entries (torchdrug Graph buffer); strict off for filtered dict
++        self.model.load_state_dict(model_state, strict=False)
+ 
+         if load_optimizer:
+             self.optimizer.load_state_dict(state["optimizer"])

@@ -1,0 +1,50 @@
+iff --git a/torchdrug/utils/torch.py b/torchdrug/utils/torch.py
+index ff7088a..2da43a4 100644
+--- a/torchdrug/utils/torch.py
++++ b/torchdrug/utils/torch.py
+@@ -27,7 +27,35 @@ class LazyExtensionLoader(object):
+ 
+     @decorator.cached_property
+     def module(self):
+-        return cpp_extension.load(self.name, self.sources, self.extra_cflags, self.extra_cuda_cflags,
++        import importlib
++        import sys
++        # vendored patch 2026-11-16: torch 2.5.1 + Python 3.12 makes the JIT path unusable
++        # (cpp_extension calls distutils._msvccompiler / `where cl` and fails). If the
++        # extension was already compiled into this build directory, just import it.
++        _pyd = os.path.join(self.build_directory, self.name + ".pyd")
++        if os.path.exists(_pyd):
++            if self.build_directory not in sys.path:
++                sys.path.insert(0, self.build_directory)
++            try:
++                return importlib.import_module(self.name)
++            except Exception:
++                pass
++        strict_msvc = os.environ.get("TORCHDRUG_STRICT_CUDA_MSVC", "0") == "1"
++        extra_inc = os.environ.get("TORCHDRUG_CUDA_HEADERS", "")  # vendored patch: set to a directory with extra headers if your setup needs them (the original box used a local cudss-stub / math-headers dir)
++        mismatch = "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
++        if strict_msvc:
++            # 2026-11-16: 用 MSVC 14.37（CUDA 12.1 官方支持的内核编译器）编译时，
++            # 不再需要那两个"我知道不兼容但让我编"的开关。
++            # 2026-11-18: -Ofast 隐含 -ffast-math，编译器可假设无 NaN/Inf 并重排浮点，
++            # 假设被违反时会算出越界索引 -> 训练数十分钟到数小时后 0xC0000005。改用 -O2。
++            _cf = [("-O2" if f == "-Ofast" else f) for f in (self.extra_cflags or [])]
++            extra_cflags = _cf + ["-I" + extra_inc]
++            extra_cuda_cflags = (self.extra_cuda_cflags or []) + ["-I" + extra_inc]
++        else:
++            extra_cuda_cflags = (self.extra_cuda_cflags or []) + ["-allow-unsupported-compiler"]
++            extra_cflags = (self.extra_cflags or []) + ["-I" + extra_inc, mismatch]
++            extra_cuda_cflags = extra_cuda_cflags + ["-I" + extra_inc, mismatch]
++        return cpp_extension.load(self.name, self.sources, extra_cflags, extra_cuda_cflags,
+                                   self.extra_ldflags, self.extra_include_paths, self.build_directory,
+                                   self.verbose, **self.kwargs)
+ 
+@@ -182,7 +210,7 @@ def sparse_coo_tensor(indices, values, size):
+         values (Tensor): values of shape (n,)
+         size (list): size of the tensor
+     """
+-    return torch_ext.sparse_coo_tensor_unsafe(indices, values, size)
++    return torch.sparse_coo_tensor(indices, values, size)  # vendored patch 2026-11-13: no MSVC on this machine; pure-PyTorch fallback (safe variant, equivalent for valid indices)
+ 
+ 
+ path = os.path.join(os.path.dirname(__file__), "extension")
