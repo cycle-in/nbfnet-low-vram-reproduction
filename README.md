@@ -144,10 +144,10 @@ CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）�
 - `patches/0004-torchdrug-utils-torch-msvc-o2.patch`：`torchdrug/utils/torch.py` Windows/CUDA JIT 编译路径（`TORCHDRUG_STRICT_CUDA_MSVC` 开关、`TORCHDRUG_CUDA_HEADERS` 参数化、`-Ofast`→`-O2`）
 - `patches/0001-nbfnet-run.py-checkpoint-every-epoch.patch`：`script/run.py` 检查点保存频率（单卡一轮 9 小时，崩溃时减少损失；仅路线 A 需要）
 
-④ 两个可递交上游的发现（均属 torchdrug 上游默认行为，与崩溃无关）：
+④ 两个 torchdrug 上游发现（均属上游默认行为，与崩溃无关）——已递交 issue/PR：
 
-- 上游默认 `-Ofast`（fast-math 浮点重关联 → 数值不确定）——本地强制 `-O2`
-- 上游默认走 `sparse_coo_tensor_unsafe`（跳过索引检查）——本地回退 checked 版本
+- 上游默认 `-Ofast`（fast-math 浮点重关联 → 数值不确定）——本地强制 `-O2`；issue [#267](https://github.com/DeepGraphLearning/torchdrug/issues/267)、PR [#269](https://github.com/DeepGraphLearning/torchdrug/pull/269)
+- 上游默认走 `sparse_coo_tensor_unsafe`（跳过索引检查）——本地回退 checked 版本；issue [#268](https://github.com/DeepGraphLearning/torchdrug/issues/268)、PR [#270](https://github.com/DeepGraphLearning/torchdrug/pull/270)
 
 ---
 

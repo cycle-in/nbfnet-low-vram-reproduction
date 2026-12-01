@@ -159,10 +159,10 @@ into `<python>\Scripts\libs`.
 - `patches/0004-torchdrug-utils-torch-msvc-o2.patch`: `torchdrug/utils/torch.py` Windows/CUDA JIT compile path (`TORCHDRUG_STRICT_CUDA_MSVC` switch, `TORCHDRUG_CUDA_HEADERS` parameterization, `-Ofast`→`-O2`)
 - `patches/0001-nbfnet-run.py-checkpoint-every-epoch.patch`: `script/run.py` checkpoint save frequency (one epoch costs ~9 h on one card; less to lose on a crash; route A only)
 
-④ Two upstream-submittable findings (both are upstream default behaviors, unrelated to the crashes):
+④ Two torchdrug upstream findings (both are upstream default behaviors, unrelated to the crashes) — filed upstream as issues/PRs:
 
-- Upstream defaults to `-Ofast` (fast-math float reassociation → numerical nondeterminism) — we force `-O2`
-- Upstream defaults to `sparse_coo_tensor_unsafe` (skips index checking) — we fall back to the checked path
+- Upstream defaults to `-Ofast` (fast-math float reassociation → numerical nondeterminism) — we force `-O2`; issue [#267](https://github.com/DeepGraphLearning/torchdrug/issues/267), PR [#269](https://github.com/DeepGraphLearning/torchdrug/pull/269)
+- Upstream defaults to `sparse_coo_tensor_unsafe` (skips index checking) — we fall back to the checked path; issue [#268](https://github.com/DeepGraphLearning/torchdrug/issues/268), PR [#270](https://github.com/DeepGraphLearning/torchdrug/pull/270)
 
 ---
 
