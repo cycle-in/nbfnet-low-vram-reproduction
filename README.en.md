@@ -104,6 +104,12 @@ reusable as is.
 
 **4. Crash investigation: attribution and fix of 18 event-level crashes**
 
+> Dialog signature: an instruction referencing `0x...0070`, which could not be read — the same signature
+> runs through all 18 event-level crashes. Below is one archived instance (screen capture; instruction
+> addresses vary with ASLR). Full evidence list in [`postmortem_assets/`](NBFNet-official/ab_test/armB-20261122/postmortem_assets/).
+
+![python.exe 0xC0000005 dialog (read 0x...0070, screen capture)](NBFNet-official/ab_test/armB-20261122/postmortem_assets/dialog_read0x70_screenshot.png)
+
 18 event-level `0xC0000005` crashes (11-14 → 11-22, all logged as Event 1000) plus several
 dialog-only crashes (no event log; counted by user witness); the 12 recorded, loss-bearing crashes
 sum to 45.9 hours of training loss. Seven hypotheses were eliminated (overclocking / VRAM / RAM /
@@ -133,13 +139,6 @@ overturned the standing attributions. Full write-up: [`POSTMORTEM_0xC0000005.md`
 | torchdrug | 0.2.1 | source install, patches required (see below) |
 | Compiler | MSVC Build Tools 2022 (`-vcvars_ver=14.37`) | first run compiles the C++ extensions |
 | GPU | P106-100 6 GB | mining card, no display output (display is a separate AMD R5 240) |
-
-> Daily life with a mining card (this dialog appeared repeatedly; one screenshot archived): the P106 has
-> no display-output path — WGL reports "The driver does not appear to support OpenGL", so even Minecraft
-> will not start. Display duties are handled by a separate AMD R5 240. This also explains why no
-> screen-rendering path could be used on this box during the crash investigation.
-
-![P106-100 has no OpenGL display path (GLFW error 65542)](assets/p106-no-opengl-glfw65542.png)
 
 **Patch list for torchdrug 0.2.1 on torch 2.x (as tested):**
 

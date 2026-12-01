@@ -182,3 +182,17 @@ Get-ChildItem <project>\stacks -ErrorAction SilentlyContinue
 If a `dump_traceback_later(..., repeat=True)` watchdog is active, disable it before
 attributing crashes to a GPU driver: the watchdog itself is a plausible source of
 `[tstate + 0x70]`-style faults under concurrent thread churn.
+
+## Appendix: crash-dialog evidence
+
+`postmortem_assets/` archives the recurring `python.exe` application-error
+dialogs (an instruction referencing `0x...0070`, which could not be read):
+
+| File | What it shows |
+|---|---|
+| `11-23_1224_dialog_rsi0_read0x70.jpg` | monitor photo of the dialog (read `0x...0070`), cropped to the dialog only |
+| `11-24_dialog_crop.png` | tight crop of the same dialog on 11-24 |
+| `11-24_scene_dialog_rsi8_read0x78_dump_capture.png` | dump-capture variant (rsi=8, read `0x...078`) |
+| `dialog_read0x70_screenshot.png` | clean screen capture of the dialog (instruction `0x00007FF8456E990` → read `0x...0070`) |
+
+The same signature recurred across the event-level crashes; instruction addresses vary with ASLR.

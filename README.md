@@ -95,6 +95,10 @@ CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）�
 
 **4. 崩溃复盘：18 次事件级崩溃的归因与修复**
 
+> 弹窗签名：指令引用 `0x...0070`，不能 read——同一签名贯穿 18 次事件级崩溃。下图为其中一次实例的截屏存档（指令地址随 ASLR 变化），完整图证清单见 [`postmortem_assets/`](NBFNet-official/ab_test/armB-20261122/postmortem_assets/)。
+
+![python.exe 0xC0000005 弹窗（读 0x...0070，截屏存档）](NBFNet-official/ab_test/armB-20261122/postmortem_assets/dialog_read0x70_screenshot.png)
+
 18 次事件级 `0xC0000005`（11-14 → 11-22，Event 1000 全记录）+ 若干仅弹窗态崩溃（无事件日志，
 以用户逐次目击为准）；其中记录在案、造成训练损失的 12 次合计 45.9 小时。
 被排除假设 7 个（超频 / 显存 / 内存 / 编译 / TDR / HAGS / 驱动）。
@@ -120,10 +124,6 @@ CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）�
 | torchdrug | 0.2.1 | 源码安装，需打补丁（见下） |
 | 编译器 | MSVC Build Tools 2022 (`-vcvars_ver=14.37`) | 首次运行会编译 C++ 扩展 |
 | GPU | P106-100 6 GB | 矿卡，无显示输出（显示另接一张 AMD R5 240） |
-
-> 矿卡的日常（此弹窗出现过多次，取一张存档）：P106 没有显示输出路径，WGL 直接报 "The driver does not appear to support OpenGL"——连 Minecraft 都进不去；显示由另一张 AMD R5 240 承担。这张图也解释了为什么本机排查阶段不能走任何需要屏幕渲染的路径。
-
-![P106-100 无 OpenGL 显示路径（GLFW error 65542）](assets/p106-no-opengl-glfw65542.png)
 
 **torchdrug 0.2.1 在 torch 2.x 下的补丁清单（实测）：**
 
