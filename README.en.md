@@ -295,6 +295,7 @@ long-form notes.
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | full 20-epoch curve (valid MRR + lr + timestamps + ✚ backfill marks) |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | checkpoint SHA256 archive (18 entries, ep3–20; ep3 backfilled from the run directory) |
 | `verify.sh` | one-command end-to-end check: download the released ep11 checkpoint → evaluate → compare against 0.417785 |
+| [`PROJECT_JOURNEY.md`](PROJECT_JOURNEY.md) | the difficulties ledger: E/H/C/P/S/D series (symptom / impact / fix / lesson) + ten transferable lessons |
 | `NBFNet_作弊与质量全面审计.md` | four-layer anti-cheating audit + bit-exact rerun proof (copied into the repo at release) |
 | `NBFNet_开源前来源审计.md` | source audit: byte-level evidence of the upstream/ours boundary (copied into the repo at release) |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | long-form notes: 19 chapters incl. small-batch gradient-noise analysis, environment-deviation ledger, 15 recorded pitfalls |

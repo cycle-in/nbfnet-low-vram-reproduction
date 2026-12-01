@@ -274,6 +274,7 @@ epoch 20  0.416653   （lr 退到 5.6e-4）
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | 全量 20 轮曲线（valid MRR + lr + 时间戳 + ✚ 补测标注） |
 | [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | 检查点 SHA256 归档清单（18 条，ep3–20；ep3 为 run 目录原件补录） |
 | `verify.sh` | 一条命令端到端验证：下载 Release 的 ep11 检查点 → 评估 → 比对 0.417785 |
+| [`PROJECT_JOURNEY.md`](PROJECT_JOURNEY.md) | 项目困难台账：E/H/C/P/S/D 六系列（现象 / 影响 / 解决 / 经验）+ 十条可迁移经验 |
 | `NBFNet_作弊与质量全面审计.md` | 四层十项反作弊审计 + 逐位复现证明（发布时拷入仓库根） |
 | `NBFNet_开源前来源审计.md` | 来源审计：官方 / 自有边界逐字节证据（发布时拷入仓库根） |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | 长文：19 章，含小 batch 梯度噪声分析、环境偏离台账、15 条踩坑记录 |
