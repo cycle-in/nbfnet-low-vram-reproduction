@@ -121,6 +121,10 @@ CI 覆盖范围内，表述以"以约 1/20 的显存（6 GB 对官方 128 GB）�
 | 编译器 | MSVC Build Tools 2022 (`-vcvars_ver=14.37`) | 首次运行会编译 C++ 扩展 |
 | GPU | P106-100 6 GB | 矿卡，无显示输出（显示另接一张 AMD R5 240） |
 
+> 矿卡的日常（此弹窗出现过多次，取一张存档）：P106 没有显示输出路径，WGL 直接报 "The driver does not appear to support OpenGL"——连 Minecraft 都进不去；显示由另一张 AMD R5 240 承担。这张图也解释了为什么本机排查阶段不能走任何需要屏幕渲染的路径。
+
+![P106-100 无 OpenGL 显示路径（GLFW error 65542）](assets/p106-no-opengl-glfw65542.png)
+
 **torchdrug 0.2.1 在 torch 2.x 下的补丁清单（实测）：**
 
 ① 头文件路径（必打，否则编译失败）：

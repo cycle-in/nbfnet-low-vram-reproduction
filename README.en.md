@@ -134,6 +134,13 @@ overturned the standing attributions. Full write-up: [`POSTMORTEM_0xC0000005.md`
 | Compiler | MSVC Build Tools 2022 (`-vcvars_ver=14.37`) | first run compiles the C++ extensions |
 | GPU | P106-100 6 GB | mining card, no display output (display is a separate AMD R5 240) |
 
+> Daily life with a mining card (this dialog appeared repeatedly; one screenshot archived): the P106 has
+> no display-output path — WGL reports "The driver does not appear to support OpenGL", so even Minecraft
+> will not start. Display duties are handled by a separate AMD R5 240. This also explains why no
+> screen-rendering path could be used on this box during the crash investigation.
+
+![P106-100 has no OpenGL display path (GLFW error 65542)](assets/p106-no-opengl-glfw65542.png)
+
 **Patch list for torchdrug 0.2.1 on torch 2.x (as tested):**
 
 ① Header paths (mandatory, otherwise compilation fails):
