@@ -258,7 +258,7 @@ epoch 20  0.416653   （lr 退到 5.6e-4）
 | [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | 0xC0000005 的完整归因（7 个被排除的假设 + 事件日志时间线 + 38.5h 修复验证） |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | 预注册规则 + 探索性 test 查看记录（2 次）+ 中途裁定 |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | 全量 20 轮曲线（valid MRR + lr + 时间戳 + ✚ 补测标注） |
-| [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | 检查点 SHA256 归档清单（17 条，ep4–20） |
+| [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | 检查点 SHA256 归档清单（18 条，ep3–20；ep3 为 run 目录原件补录） |
 | `NBFNet_作弊与质量全面审计.md` | 四层十项反作弊审计 + 逐位复现证明（发布时拷入仓库根） |
 | `NBFNet_开源前来源审计.md` | 来源审计：官方 / 自有边界逐字节证据（发布时拷入仓库根） |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | 长文：19 章，含小 batch 梯度噪声分析、环境偏离台账、15 条踩坑记录 |

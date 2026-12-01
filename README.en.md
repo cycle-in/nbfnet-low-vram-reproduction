@@ -274,7 +274,7 @@ long-form notes.
 | [`POSTMORTEM_0xC0000005.md`](NBFNet-official/POSTMORTEM_0xC0000005.md) | full 0xC0000005 attribution (7 eliminated hypotheses + event-log timeline + the 38.5h fix validation) |
 | [`TEST_PROTOCOL.md`](NBFNet-official/ab_test/armB-20261122/TEST_PROTOCOL.md) | preregistered rules + exploratory test looks (2) + mid-run rulings |
 | [`training_curve.csv`](NBFNet-official/ab_test/armB-20261122/training_curve.csv) / `.md` | full 20-epoch curve (valid MRR + lr + timestamps + ✚ backfill marks) |
-| [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | checkpoint SHA256 archive (17 entries, ep4–20) |
+| [`archive/manifest.txt`](NBFNet-official/ab_test/armB-20261122/archive/manifest.txt) | checkpoint SHA256 archive (18 entries, ep3–20; ep3 backfilled from the run directory) |
 | `NBFNet_作弊与质量全面审计.md` | four-layer anti-cheating audit + bit-exact rerun proof (copied into the repo at release) |
 | `NBFNet_开源前来源审计.md` | source audit: byte-level evidence of the upstream/ours boundary (copied into the repo at release) |
 | [`neurosymbolic-explained.md`](tensorlogic-lab/docs/neurosymbolic-explained.md) | long-form notes: 19 chapters incl. small-batch gradient-noise analysis, environment-deviation ledger, 15 recorded pitfalls |
