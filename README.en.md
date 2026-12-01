@@ -350,7 +350,7 @@ deleting the hook. The lesson, recorded in the postmortem and chapter 19.13 of t
 then code — and review AI-generated tool code before installing it.
 
 **6. Time economics.** Total elapsed ≈430 h over the 18-day campaign (11-13 → 12-01, including the
-S2/AB era): ≈170 GPU-hours of effective training, 45.9 h lost to crashes, and most of the rest went
+S2/AB era): ≈178 GPU-hours of effective training, 45.9 h lost to crashes, and most of the rest went
 into crash attribution (evaluation and write-ups included). With a clean environment from the start,
 the same result would have taken ≈9–10 days (the armB main line alone: 11-22 → 12-01, 9 days).
 
