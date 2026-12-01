@@ -1,0 +1,25 @@
+# 权重与转储不入仓库（走 GitHub Release）
+*.pth
+*.dmp
+
+# 训练/崩溃原始日志（保留发布版事件账本 run_log.md）
+_nbfnet_*.log
+*.err
+
+# 训练与实验输出目录
+NBFNet-official/experiments/
+NBFNet-official/stacks/
+NBFNet-official/tools/
+
+# harness 本地缓存
+gnn-lab/cache/
+gnn-lab/checkpoints*/
+gnn-lab/experiments/
+gnn-lab/logs/
+gnn-lab/attic/
+gnn-lab/__pycache__/
+
+# Python 通用
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

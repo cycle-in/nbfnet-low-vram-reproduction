@@ -1,0 +1,44 @@
+﻿# 实测环境快照（Windows 11，Python 3.12.10，CUDA 12.1 运行时，驱动 582.99）
+# torch / torch-scatter / torch-cluster 为 +pt25cu121 轮子；torchdrug 0.2.1 为 git 源码
+# 安装（DeepGraphLearning/torchdrug，需 README 中列出的补丁）。由 ab_site_packages
+# 的 dist-info 元数据手工整理（embeddable Python 无 pip freeze）。
+torch==2.5.1+cu121
+torch-scatter==2.1.2+pt25cu121
+torch-cluster==1.6.3+pt25cu121
+torchdrug==0.2.1  # git+https://github.com/DeepGraphLearning/torchdrug.git
+cloudpickle==3.1.2
+colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
+decorator==5.3.1
+easydict==1.14
+filelock==4.2.9
+fonttools==4.68.0
+fsspec==2026.9.0
+jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+lmdb==1.5.1
+markupsafe==3.0.4
+matplotlib==3.8.4
+mpmath==1.3.0
+networkx==3.7
+ninja==1.13.2
+numpy==2.5.4
+ogb==1.3.6
+packaging==26.3
+pandas==2.3.3
+pillow==13.0.0
+psutil==7.2.2
+pyparsing==3.3.3
+python-dateutil==4.0.0
+pytz==2025.2
+pyyaml==6.0.3
+scikit-learn==1.9.1
+scipy==1.18.1
+six==1.17.0
+sympy==1.13.1
+threadpoolctl==3.8.0
+tqdm==4.70.1
+typing-extensions==4.16.0
+tzdata==2026.6
