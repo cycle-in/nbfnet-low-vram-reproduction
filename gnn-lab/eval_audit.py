@@ -85,6 +85,8 @@ def main():
     }
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False)
+    with open(args.out, encoding="utf-8") as fh:  # self-check: the evidence file must be machine-loadable on write
+        json.load(fh)
     print("[audit] done in %.1fs" % dt, flush=True)
     print("[audit] aggregate: %s" % json.dumps(agg), flush=True)
     print("[audit] num_queries: %d -> %s" % (len(RANKS), args.out), flush=True)
